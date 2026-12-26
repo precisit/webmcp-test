@@ -15,20 +15,40 @@ Reloading clears it. The site has no backend or model keys.
 | --- | --- |
 | Paint by hand | Open the board in a modern browser. |
 | Test WebMCP in Chrome without a model | Follow [step 1](#1-enable-webmcp-and-test-the-board). |
+| Draw with ChatGPT | Open the board in [ChatGPT Desktop's built-in browser](https://learn.chatgpt.com/docs/webmcp) and check **Site tools → Available site tools**. |
 | Let Codex draw in your existing Chrome tab | Enable WebMCP, keep remote debugging on and configure MCP in Codex (steps 1–3). |
 
-**Tested in December 2026** with desktop Chrome 159, Codex and Chrome DevTools
-MCP 1.17.0. Chrome offers a [testing flag and a time-limited origin trial](https://developer.chrome.com/docs/ai/webmcp).
-This demo uses the flag. Given the setup and experimental API, we would keep
-WebMCP optional in a production app.
+On eligible accounts, ChatGPT's built-in browser needs no Chrome debugging
+connection or separate MCP server. Draw in that browser's tab to share the
+board with ChatGPT. An existing Chrome tab keeps its own drawing.
 
-These instructions cover Chrome. [Edge also supports WebMCP testing](https://learn.microsoft.com/en-us/microsoft-edge/web-ai/webmcp).
-For a simpler agent test, eligible users can open the board in
-[ChatGPT Desktop's built-in browser](https://learn.chatgpt.com/docs/webmcp)
-and check **Site tools → Available site tools**. That uses a separate board
-and needs no Chrome debugging connection or MCP server.
+## What worked in December 2026
 
-## 1. Enable WebMCP and test the board
+**WebMCP ready** means the page registered its tools. Whether an agent can
+discover and call them depends on how it connects to the page.
+
+| Connection | Direct tool access | What happened |
+| --- | --- | --- |
+| ChatGPT Desktop → external Chrome | Unavailable in this test | ChatGPT ran the board's star test through the UI. The page made the tool calls. |
+| ChatGPT Desktop → built-in browser | Yes | ChatGPT discovered both tools and their input schemas, drew a mountain landscape with 15 `draw_stroke` calls and verified all 15 strokes with `read_board`. |
+| Codex → Chrome DevTools MCP 1.17.0 → Chrome 159 | Yes | Codex read a handwritten greeting, added a reply and verified the original strokes were intact. |
+
+A tester reported both ChatGPT results from a separate desktop session,
+including successful concurrent drawing calls in the built-in browser.
+
+To check direct access, ask the agent to draw a custom shape using the page
+tools and inspect its tool calls. Both the star test and direct agent calls
+produce strokes with `"source": "webmcp"`. That field alone cannot identify
+who called the tool.
+
+## Chrome setup
+
+Chrome offers a [testing flag and a time-limited origin trial](https://developer.chrome.com/docs/ai/webmcp).
+This demo uses the flag. [Edge also supports WebMCP testing](https://learn.microsoft.com/en-us/microsoft-edge/web-ai/webmcp).
+Given the setup and experimental API, we would keep WebMCP optional in a
+production app.
+
+### 1. Enable WebMCP and test the board
 
 1. In Chrome on desktop, open `chrome://flags/#enable-webmcp-testing`.
    Set **WebMCP for testing** to **Enabled** and relaunch Chrome before drawing.
@@ -45,7 +65,7 @@ and your dot should remain.
 You can stop here or try [Chrome's example agent extensions](https://developer.chrome.com/docs/ai/webmcp#imitate_an_agent_to_test_your_tools).
 The remaining steps connect Codex to an existing Chrome tab.
 
-## 2. Let Codex connect to the same Chrome tab
+### 2. Let Codex connect to the same Chrome tab
 
 Keep the board open. In another tab, open `chrome://inspect/#remote-debugging`,
 enable **Allow remote debugging for this browser instance** and note the
@@ -56,7 +76,7 @@ expose signed-in sessions, and a client may send drawings to its model provider.
 Only approve a connection you initiated. See
 [Chrome's connection guide](https://developer.chrome.com/docs/devtools/agents/get-started/configuration).
 
-## 3. Configure Chrome DevTools MCP in Codex
+### 3. Configure Chrome DevTools MCP in Codex
 
 Install [Node.js LTS](https://nodejs.org/) with `npx`. Add the following to
 `.codex/config.toml` in a **trusted** local project. This repo ignores that
