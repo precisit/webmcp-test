@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebMCP Paint</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./webmcp.js"></script>
+</head>
+<body>
+  <header>
+    <h1>
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="12" fill="currentColor"/>
+        <path d="M8 25C21 9 29 6 22 17S8 36 23 25Q30 19 32 22" stroke="white" fill="none" stroke-width="3.6" stroke-linecap="round"/>
+      </svg>
+      WebMCP Paint
+    </h1>
+    <span id="status" role="status">Checking WebMCP</span>
+    <button id="test" class="primary" aria-label="Test WebMCP" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></svg>
+      <span>Test WebMCP</span>
+    </button>
+    <a href="https://github.com/precisit/webmcp-test" aria-label="View on GitHub" title="View on GitHub" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M8.5 21v-3c-3.5 1-4-1.6-5-2m12 5v-3.4c0-1-.3-1.7-.9-2.2 3.2-.4 6-1.4 6-6.1 0-1.3-.5-2.5-1.5-3.4.2-.6.7-2-.1-3.7 0 0-1.3-.4-4.1 1.4a12 12 0 0 0-5.8 0C6.3 1.8 5 2.2 5 2.2c-.8 1.7-.3 3.1-.1 3.7a4.7 4.7 0 0 0-1.5 3.4c0 4.7 2.8 5.7 6 6.1-.6.5-.9 1.2-.9 2.2"/></svg>
+    </a>
+  </header>
+
+  <main>
+    <div class="toolbar" role="group" aria-label="Painting tools">
+      <div class="group">
+        <button id="pen" aria-pressed="true" aria-label="Pen" title="Pen">
+          <svg viewBox="0 0 24 24"><path d="M3 21l1.2-5L16.8 3.4a2.7 2.7 0 0 1 3.8 3.8L8 19.8 3 21Zm11-15 4 4M4.2 16 8 19.8"/></svg>
+        </button>
+        <button id="eraser" aria-pressed="false" aria-label="Eraser" title="Eraser">
+          <svg viewBox="0 0 24 24"><path d="m3.3 12.6 9.5-9.5a2 2 0 0 1 2.8 0l5.1 5.1a2 2 0 0 1 0 2.8l-9.5 9.5H8.4l-5.1-5.1a2 2 0 0 1 0-2.8ZM8 8l8 8m-5 4.5h10"/></svg>
+        </button>
+      </div>
+      <div class="group" id="colors" role="group" aria-label="Ink color"></div>
+      <label class="group size">
+        <input id="width" type="range" min="1" max="40" value="8" aria-label="Brush size">
+        <output for="width" id="size">8 px</output>
+      </label>
+      <div class="group">
+        <button id="undo" aria-label="Undo" title="Undo" disabled>
+          <svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6m-6-6h11a6 6 0 0 1 6 6v2"/></svg>
+        </button>
+        <button id="redo" aria-label="Redo" title="Redo" disabled>
+          <svg viewBox="0 0 24 24"><path d="m15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6v2"/></svg>
+        </button>
+        <button id="clear" aria-label="Clear canvas" title="Clear canvas" disabled>
+          <svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1 13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-13m-9 4v7m4-7v7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <section aria-label="Drawing board">
+      <div class="paper">
+        <canvas width="1000" height="600" aria-label="Paint with a mouse, pen or touch"></canvas>
+        <div id="empty">
+          <svg viewBox="0 0 188 104" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 86c15-12 30-7 29-19-2-12-29 1-13 12 20 13 43-25 46-13 2 9-27 31-9 28 11-2 17-11 34-15" stroke="#5754ef" stroke-width="5"/>
+            <g stroke="#262642" stroke-width="3.1" transform="rotate(39 125 48)">
+              <path d="M115 9q0-5 5-5h10q5 0 5 5v64l-10 19-10-19Z" fill="#ffda91"/>
+              <path d="M115 19h20v54l-5-3-5 3-5-3-5 3Z" fill="#7775ff"/>
+              <path d="M121 22v44" stroke="#bcbdff"/>
+              <path d="M115 19V9q0-5 5-5h10q5 0 5 5v10Z" fill="#ff897c"/>
+              <path d="M115 16h20v7h-20Z" fill="white"/>
+              <path d="m121 85 4 7 4-7Z" fill="#262642"/>
+            </g>
+            <path d="m80 32-8-7m22-4-3-11M75 46l-12-1" stroke="#ffae32" stroke-width="4"/>
+            <path d="M153 56q2 11 11 12-9 1-11 12-1-11-11-12 10-1 11-12Z" fill="#ffd264" stroke="#ffb732" stroke-width="2"/>
+          </svg>
+          <strong>Start drawing</strong>
+          <span>Use your mouse, pen or finger</span>
+        </div>
+      </div>
+      <footer>
+        <span>1000 × 600</span>
+        <span id="coords">x — &nbsp; y —</span>
+        <span id="count">0 strokes</span>
+        <span id="calls" role="status">0 tool calls</span>
+      </footer>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="heading">
+    <form method="dialog">
+      <button aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    </form>
+    <h2 id="heading">Test WebMCP</h2>
+    <p id="help"></p>
+    <p><a href="https://developer.chrome.com/docs/ai/webmcp#local_webmcp" target="_blank" rel="noopener">Chrome setup guide ↗</a></p>
+    <button class="primary" id="run">Draw a test star</button>
+    <p id="result" role="status"></p>
+  </dialog>
+</body>
+</html>
