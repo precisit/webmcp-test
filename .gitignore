@@ -1,0 +1,24 @@
+# Public repository. Ignore new files by default, including local plans,
+# credentials, editor state, screenshots and experiment output.
+*
+!/.gitignore
+!/README.md
+!/AGENTS.md
+!/LICENSE
+
+# GitHub Pages serves only these files from docs/ on main.
+!/docs/
+!/docs/.nojekyll
+!/docs/index.html
+!/docs/style.css
+!/docs/paint.js
+!/docs/webmcp.js
+
+# Keep these private even if the public list above is expanded later.
+PLAN*
+.env*
+.local/
+private/
+*.local.*
+*.key
+*.pem
