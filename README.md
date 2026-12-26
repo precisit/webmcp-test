@@ -1,41 +1,115 @@
 # WebMCP Paint
 
-A small engineering experiment by Precisit AB. Can a browser agent discover
-what a person just drew, add a stroke using [WebMCP](https://developer.chrome.com/docs/ai/webmcp),
-and read back the result in the same tab?
+A small engineering experiment by Precisit AB. Can an agent use
+[WebMCP](https://developer.chrome.com/docs/ai/webmcp) to read a person's
+drawing, add a stroke and check the result in the same tab?
 
 [Open the board on GitHub Pages](https://precisit.github.io/webmcp-test/)
 
-The experiment uses a single canvas and two page tools, `read_board` and
-`draw_stroke`. Both the person and the agent work on the same in-memory drawing.
-Reloading starts over. A second tab has its own board.
+**Keep the board tab open.** Each tab has its own drawing in memory.
+Reloading clears it. The site has no backend or model keys.
 
-## Try it
+## What you need
 
-1. Open the board in Chrome. If it says **WebMCP off**, enable **WebMCP for
-   testing** at `chrome://flags/#enable-webmcp-testing`, relaunch Chrome and
-   reopen the board. See [Chrome's WebMCP guide](https://developer.chrome.com/docs/ai/webmcp)
-   for current availability. Drawing works with the flag off too.
-2. Click near the middle to make a dot. Choose **Test WebMCP** (the terminal
-   icon on small screens), then **Draw a test star**.
-3. Look for a violet star around the dot and **3 tool calls · Test passed**.
-   Undo should remove the star and leave your dot.
+| Goal | Setup |
+| --- | --- |
+| Paint by hand | Open the board in a modern browser. |
+| Test WebMCP in Chrome without a model | Follow [step 1](#1-enable-webmcp-and-test-the-board). |
+| Let Codex draw in your existing Chrome tab | Enable WebMCP, keep remote debugging on and configure MCP in Codex (steps 1–3). |
 
-The test uses the browser's [imperative API](https://developer.chrome.com/docs/ai/webmcp/imperative-api)
-to discover the tools, read the board, draw and read back the new stroke.
-It runs without an AI model.
+**Tested in December 2026** with desktop Chrome 159, Codex and Chrome DevTools
+MCP 1.17.0. Chrome offers a [testing flag and a time-limited origin trial](https://developer.chrome.com/docs/ai/webmcp).
+This demo uses the flag. Given the setup and experimental API, we would keep
+WebMCP optional in a production app.
 
-## Try a browser agent
+These instructions cover Chrome. [Edge also supports WebMCP testing](https://learn.microsoft.com/en-us/microsoft-edge/web-ai/webmcp).
+For a simpler agent test, eligible users can open the board in
+[ChatGPT Desktop's built-in browser](https://learn.chatgpt.com/docs/webmcp)
+and check **Site tools → Available site tools**. That uses a separate board
+and needs no Chrome debugging connection or MCP server.
 
-Connect a WebMCP-capable client to the **same tab**. Clear the canvas, draw two
-dots and try this prompt.
+## 1. Enable WebMCP and test the board
 
-> Use the page tools to find the two dots. Connect them with a green line,
-> then read the board again and tell me what changed.
+1. In Chrome on desktop, open `chrome://flags/#enable-webmcp-testing`.
+   Set **WebMCP for testing** to **Enabled** and relaunch Chrome before drawing.
+2. [Open the board](https://precisit.github.io/webmcp-test/). **WebMCP ready**
+   means the page registered both tools. You can inspect them in
+   [DevTools → Application → WebMCP](https://developer.chrome.com/docs/devtools/application/webmcp).
+3. Make a dot near the middle. Select **Test WebMCP** (the terminal icon on
+   small screens), then **Draw a test star**.
 
-Watch the call counter and drawing together. The site has no backend or model
-keys. A connected client may send tool results to its model provider, so use
-test drawings only.
+Expect a violet star around the dot and **3 tool calls · Test passed** on a
+fresh board. The page reads, draws and reads back the result. Undo the star
+and your dot should remain.
+
+You can stop here or try [Chrome's example agent extensions](https://developer.chrome.com/docs/ai/webmcp#imitate_an_agent_to_test_your_tools).
+The remaining steps connect Codex to an existing Chrome tab.
+
+## 2. Let Codex connect to the same Chrome tab
+
+Keep the board open. In another tab, open `chrome://inspect/#remote-debugging`,
+enable **Allow remote debugging for this browser instance** and note the
+local port. We used `9222`. Leave debugging enabled while testing.
+
+**Use a browser session without sensitive data.** A debugging connection can
+expose signed-in sessions, and a client may send drawings to its model provider.
+Only approve a connection you initiated. See
+[Chrome's connection guide](https://developer.chrome.com/docs/devtools/agents/get-started/configuration).
+
+## 3. Configure Chrome DevTools MCP in Codex
+
+Install [Node.js LTS](https://nodejs.org/) with `npx`. Add the following to
+`.codex/config.toml` in a **trusted** local project. This repo ignores that
+file. For user-wide setup, use `~/.codex/config.toml` instead.
+See [Codex MCP configuration](https://learn.chatgpt.com/docs/extend/mcp).
+
+```toml
+[mcp_servers.webmcp]
+command = "npx"
+args = [
+  "-y",
+  "chrome-devtools-mcp@1.17.0",
+  "--wsEndpoint=ws://127.0.0.1:9222/devtools/browser",
+  "--categoryExperimentalWebmcp",
+  "--no-usage-statistics",
+  "--allowedUrlPattern=https://precisit.github.io/webmcp-test/*"
+]
+enabled_tools = [
+  "list_pages",
+  "list_webmcp_tools",
+  "execute_webmcp_tool"
+]
+```
+
+Match the port to step 2. The example enables the [experimental WebMCP tools](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/tool-reference.md#webmcp)
+and limits the server to the public demo. For local testing, replace the URL
+pattern with `http://localhost:8000/*`.
+
+Restart your Codex client (ChatGPT Desktop in our test) and check `/mcp` for
+`webmcp`. Start with two dots on a blank board. Try this prompt and approve
+Chrome's connection request when it appears.
+
+> Use Chrome DevTools MCP to find the open WebMCP Paint tab. Keep it open
+> without reloading. Discover its WebMCP tools, use `read_board` to locate
+> the two dots, connect them with a green line using `draw_stroke`, then
+> read again and tell me what changed.
+
+Look for a new line in the original tab and an increased tool call count.
+**Turn off remote debugging when you finish.**
+
+### If the agent cannot connect
+
+- **WebMCP off** — Check the flag and relaunch Chrome before drawing.
+- **Server missing from Codex** — Check [project trust](https://learn.chatgpt.com/docs/config-file/config-basic)
+  and restart the client.
+- **Connection refused** — Check the debugging toggle and port. Turning debugging
+  off broke our connection. After turning it back on, we called `list_pages`
+  again because the tab ID changed. Codex reconnected without a restart.
+- **HTTP 404 on `/json/version`** — Chrome's [approval-based connection uses WebSockets](https://github.com/ChromeDevTools/chrome-devtools-mcp/issues/2004).
+  Use the `--wsEndpoint` above. It also avoided a macOS file permission error
+  with `--autoConnect`.
+
+## Page tools
 
 | Tool | Example input | Result |
 | --- | --- | --- |
